@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Sentiment Analyzer | AI-Powered Review Analysis</title>
+    <meta name="description" content="Analyze product reviews sentiment using AI. Get insights on customer feedback from major e-commerce platforms.">
+    <meta name="keywords" content="sentiment analysis, product reviews, customer feedback, AI analytics, e-commerce">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2563eb",
+                        secondary: "#1e40af",
+                        accent: "#f59e0b",
+                        positive: "#10b981",
+                        negative: "#ef4444",
+                        neutral: "#6b7280"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .sentiment-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .review-card {
+            transition: all 0.3s ease;
+            border-left-width: 4px;
+        }
+        
+        .review-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-sans">
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-bar text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">SentimentAnalyzer</h1>
+                        <p class="text-sm text-gray-600">AI-Powered Product Insights</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium" onclick="event.preventDefault(); navigateTo('dashboard')">Dashboard</a>
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium" onclick="event.preventDefault(); navigateTo('history')">History</a>
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium" onclick="event.preventDefault(); navigateTo('about')">About</a>
+                    <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition">
+                        <i class="fas fa-user mr-2"></i>Sign In
+                    </button>
+                </div>
+                <button class="md:hidden text-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="mb-12 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                Analyze Product Reviews with <span class="text-primary">AI</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                Enter any product name to analyze customer sentiment from major e-commerce platforms using natural language processing.
+            </p>
+            
+            <!-- Search Section -->
+            <div class="max-w-2xl mx-auto mb-12">
+                <div class="relative">
+                    <div class="flex items-center bg-white rounded-xl shadow-lg p-1">
+                        <input 
+                            type="text" 
+                            id="productSearch"
+                            placeholder="Enter product name (e.g., iPhone 15, Samsung Galaxy, Sony Headphones...)" 
+                            class="flex-grow px-6 py-4 text-lg focus:outline-none rounded-xl"
+                        >
+                        <button 
+                            id="analyzeBtn"
+                            class="bg-primary hover:bg-secondary text-white font-semibold px-8 py-4 rounded-lg transition flex items-center"
+                        >
+                            <i class="fas fa-search mr-2"></i>Analyze
+                        </button>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2 justify-center">
+                        <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 transition" onclick="searchExample('iPhone 15 Pro')">
+                            <i class="fas fa-mobile-alt mr-2"></i>iPhone 15 Pro
+                        </button>
+                        <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 transition" onclick="searchExample('MacBook Air')">
+                            <i class="fas fa-laptop mr-2"></i>MacBook Air
+                        </button>
+                        <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 transition" onclick="searchExample('AirPods Pro')">
+                            <i class="fas fa-headphones mr-2"></i>AirPods Pro
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="hidden max-w-2xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p class="text-lg font-medium text-gray-700">Analyzing product reviews...</p>
+                    <p class="text-gray-600 mt-2">Scraping reviews from e-commerce sites and performing sentiment analysis</p>
+                    <div class="mt-4 flex justify-center space-x-2">
+                        <div class="w-3 h-3 bg-primary rounded-full animate-pulse"></div>
+                        <div class="w-3 h-3 bg-primary rounded-full animate-pulse animation-delay-200"></div>
+                        <div class="w-3 h-3 bg-primary rounded-full animate-pulse animation-delay-400"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="hidden animate-fade-in">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">Analysis Results for: <span id="productTitle" class="text-primary">iPhone 15 Pro</span></h3>
+                <p class="text-gray-600">Based on <span id="reviewCount" class="font-semibold">125</span> reviews from Amazon & Flipkart</p>
+            </div>
+
+            <!-- Sentiment Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <!-- Pie Chart -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">Sentiment Distribution</h4>
+                    <div class="chart-container">
+                        <canvas id="sentimentPieChart"></canvas>
+                    </div>
+                    <div class="mt-6 grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="sentiment-badge bg-positive/10 text-positive mx-auto mb-2">
+                                <i class="fas fa-smile mr-2"></i>Positive
+                            </div>
+                            <p class="text-2xl font-bold">68<span class="text-lg text-gray-600">%</span></p>
+                        </div>
+                        <div class="text-center">
+                            <div class="sentiment-badge bg-neutral/10 text-neutral mx-auto mb-2">
+                                <i class="fas fa-meh mr-2"></i>Neutral
+                            </div>
+                            <p class="text-2xl font-bold">22<span class="text-lg text-gray-600">%</span></p>
+                        </div>
+                        <div class="text-center">
+                            <div class="sentiment-badge bg-negative/10 text-negative mx-auto mb-2">
+                                <i class="fas fa-frown mr-2"></i>Negative
+                            </div>
+                            <p class="text-2xl font-bold">10<span class="text-lg text-gray-600">%</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">Sentiment Over Time</h4>
+                    <div class="chart-container">
+                        <canvas id="sentimentBarChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600">
+                        <i class="fas fa-info-circle mr-2"></i>Shows sentiment trend across recent reviews
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Display -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="text-lg font-semibold text-gray-900">Product Reviews Analysis</h4>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center">
+                            <span class="mr-2 text-gray-700">Filter:</span>
+                            <select class="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                                <option value="all">All Sentiments</option>
+                                <option value="positive">Positive Only</option>
+                                <option value="neutral">Neutral Only</option>
+                                <option value="negative">Negative Only</option>
+                            </select>
+                        </div>
+                        <button class="text-primary hover:text-secondary">
+                            <i class="fas fa-download mr-2"></i>Export Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Review Cards -->
+                    <div class="review-card bg-white border-l-4 border-positive p-6 rounded-lg shadow-sm">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="flex items-center mb-2">
+                                    <div class="sentiment-badge bg-positive/10 text-positive mr-3">
+                                        <i class="fas fa-smile mr-1"></i>Positive
+                                    </div>
+                                    <div class="flex items-center text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                                <h5 class="font-semibold text-gray-900">Excellent product, worth every penny!</h5>
+                            </div>
+                            <span class="text-sm text-gray-500">2 days ago</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">"The camera quality is outstanding and battery life lasts all day. The new titanium finish feels premium."</p>
+                        <div class="flex items-center justify-between text-sm text-gray-600">
+                            <span>Source: Amazon</span>
+                            <span>Confidence: 92%</span>
+                        </div>
+                    </div>
+
+                    <div class="review-card bg-white border-l-4 border-neutral p-6 rounded-lg shadow-sm">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="flex items-center mb-2">
+                                    <div class="sentiment-badge bg-neutral/10 text-neutral mr-3">
+                                        <i class="fas fa-meh mr-1"></i>Neutral
+                                    </div>
+                                    <div class="flex items-center text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </div>
+                                </div>
+                                <h5 class="font-semibold text-gray-900">Good but expensive</h5>
+                            </div>
+                            <span class="text-sm text-gray-500">1 week ago</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">"Product works as expected but the price point is quite high compared to competitors. Features are good but not revolutionary."</p>
+                        <div class="flex items-center justify-between text-sm text-gray-600">
+                            <span>Source: Flipkart</span>
+                            <span>Confidence: 78%</span>
+                        </div>
+                    </div>
+
+                    <div class="review-card bg-white border-l-4 border-negative p-6 rounded-lg shadow-sm">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="flex items-center mb-2">
+                                    <div class="sentiment-badge bg-negative/10 text-negative mr-3">
+                                        <i class="fas fa-frown mr-1"></i>Negative
+                                    </div>
+                                    <div class="flex items-center text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </div>
+                                </div>
+                                <h5 class="font-semibold text-gray-900">Heating issues after prolonged use</h5>
+                            </div>
+                            <span class="text-sm text-gray-500">3 weeks ago</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">"The phone gets uncomfortably hot during gaming sessions. Battery drains faster than advertised. Very disappointed."</p>
+                        <div class="flex items-center justify-between text-sm text-gray-600">
+                            <span>Source: Amazon</span>
+                            <span>Confidence: 85%</span>
+                        </div>
+                    </div>
+
+                    <div class="review-card bg-white border-l-4 border-positive p-6 rounded-lg shadow-sm">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="flex items-center mb-2">
+                                    <div class="sentiment-badge bg-positive/10 text-positive mr-3">
+                                        <i class="fas fa-smile mr-1"></i>Positive
+                                    </div>
+                                    <div class="flex items-center text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                </div>
+                                <h5 class="font-semibold text-gray-900">Best phone I've ever owned</h5>
+                            </div>
+                            <span class="text-sm text-gray-500">1 month ago</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">"The performance is incredible. Everything runs smoothly and the display is gorgeous. Highly recommend to anyone looking for a premium device."</p>
+                        <div class="flex items-center justify-between text-sm text-gray-600">
+                            <span>Source: Flipkart</span>
+                            <span>Confidence: 94%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <button class="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                        <i class="fas fa-sync-alt mr-2"></i>Load More Reviews
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="mt-16 mb-12">
+            <h3 class="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6 bg-white rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-search text-primary text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-900 mb-3">1. Enter Product Name</h4>
+                    <p class="text-gray-600">Type any product name to analyze reviews from major e-commerce platforms like Amazon and Flipkart.</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-brain text-accent text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-900 mb-3">2. AI Sentiment Analysis</h4>
+                    <p class="text-gray-600">Our NLP algorithms (VADER/TextBlob) analyze each review and classify sentiment as Positive, Negative, or Neutral.</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-sm">
+                    <div class="w-16 h-16 bg-positive/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-positive text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-900 mb-3">3. Visualize Insights</h4>
+                    <p class="text-gray-600">Get detailed charts and review breakdowns to understand customer feedback patterns and make informed decisions.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white mt-16">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-bar text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">SentimentAnalyzer</h3>
+                            <p class="text-sm text-gray-400">AI-Powered Insights</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6">Advanced sentiment analysis platform for product reviews using machine learning and natural language processing.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-github text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin text-xl"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Technology Stack</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>React.js Frontend</li>
+                        <li>Flask (Python) Backend</li>
+                        <li>MongoDB Atlas Database</li>
+                        <li>VADER/TextBlob NLP</li>
+                        <li>Selenium Web Scraping</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition" onclick="event.preventDefault(); navigateTo('dashboard')">Dashboard</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition" onclick="event.preventDefault(); navigateTo('history')">Analysis History</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition" onclick="event.preventDefault(); navigateTo('api')">API Documentation</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition" onclick="event.preventDefault(); navigateTo('pricing')">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Deployment</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Frontend: Netlify</li>
+                        <li>Backend: Render</li>
+                        <li>Database: MongoDB Atlas</li>
+                        <li>Monitoring: Uptime Robot</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2024 SentimentAnalyzer. All rights reserved. | Built with AI & Machine Learning</p>
+                <p class="mt-2 text-sm">Data sourced from public e-commerce platforms for analysis purposes only.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize charts
+        let pieChart, barChart;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            setupEventListeners();
+        });
+        
+        function initializeCharts() {
+            const pieCtx = document.getElementById('sentimentPieChart').getContext('2d');
+            const barCtx = document.getElementById('sentimentBarChart').getContext('2d');
+            
+            // Pie Chart Data
+            const pieData = {
+                labels: ['Positive', 'Neutral', 'Negative'],
+                datasets: [{
+                    data: [68, 22, 10],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(107, 114, 128, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(16, 185, 129)',
+                        'rgb(107, 114, 128)',
+                        'rgb(239, 68, 68)'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+            
+            // Bar Chart Data
+            const barData = {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                datasets: [
+                    {
+                        label: 'Positive',
+                        data: [65, 70, 68, 72, 75],
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Neutral',
+                        data: [25, 20, 22, 18, 15],
+                        backgroundColor: 'rgba(107, 114, 128, 0.8)',
+                        borderColor: 'rgb(107, 114, 128)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Negative',
+                        data: [10, 10, 10, 10, 10],
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        borderColor: 'rgb(239, 68, 68)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+            
+            // Chart Configurations
+            const pieConfig = {
+                type: 'pie',
+                data: pieData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            const barConfig = {
+                type: 'bar',
+                data: barData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: false,
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            stacked: false,
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            // Create Charts
+            pieChart = new Chart(pieCtx, pieConfig);
+            barChart = new Chart(barCtx, barConfig);
+        }
+        
+        function setupEventListeners() {
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const searchInput = document.getElementById('productSearch');
+            
+            analyzeBtn.addEventListener('click', analyzeProduct);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    analyzeProduct();
+                }
+            });
+        }
+        
+        function searchExample(productName) {
+            const searchInput = document.getElementById('productSearch');
+            searchInput.value = productName;
+            analyzeProduct();
+        }
+        
+        function analyzeProduct() {
+            const searchInput = document.getElementById('productSearch');
+            const productName = searchInput.value.trim();
+            
+            if (!productName) {
+                alert('Please enter a product name to analyze');
+                return;
+            }
+            
+            // Show loading indicator
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            loadingIndicator.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            
+            // Simulate API call with timeout
+            setTimeout(() => {
+                // Update product title
+                document.getElementById('productTitle').textContent = productName;
+                
+                // Simulate random review count
+                const reviewCount = Math.floor(Math.random() * 200) + 50;
+                document.getElementById('reviewCount').textContent = reviewCount;
+                
+                // Simulate new sentiment data
+                const positive = Math.floor(Math.random() * 40) + 50;
+                const neutral = Math.floor(Math.random() * 20) + 10;
+                const negative = 100 - positive - neutral;
+                
+                // Update pie chart
+                pieChart.data.datasets[0].data = [positive, neutral, negative];
+                pieChart.update();
+                
+                // Update bar chart with new data
+                const weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
+                const newBarData = weeks.map(() => {
+                    const basePos = Math.floor(Math.random() * 30) + 50;
+                    const baseNeu = Math.floor(Math.random() * 30) + 10;
+                    const baseNeg = 100 - basePos - baseNeu;
+                    return { pos: basePos, neu: baseNeu, neg: baseNeg };
+                });
+                
+                barChart.data.datasets[0].data = newBarData.map(d => d.pos);
+                barChart.data.datasets[1].data = newBarData.map(d => d.neu);
+                barChart.data.datasets[2].data = newBarData.map(d => d.neg);
+                barChart.update();
+                
+                // Hide loading and show results
+                loadingIndicator.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                
+                // Scroll to results
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+                
+                // Log API call simulation
+                console.log('API Call Simulated:', {
+                    product: productName,
+                    endpoint: 'https://api.sentimentanalyzer.com/analyze',
+                    method: 'POST',
+                    data: {
+                        product_name: productName,
+                        sources: ['amazon', 'flipkart'],
+                        max_reviews: 100
+                    }
+                });
+                
+            }, 2000);
+        }
+        
+        function navigateTo(page) {
+            console.log('Navigation to:', page);
+            // In a real React app, this would use React Router
+            // For this demo, we'll just log the navigation
+            alert('In a full React application, this would navigate to: ' + page);
+        }
+        
+        // Sample API integration function
+        async function analyzeProductAPI(productName) {
+            try {
+                // This would be the actual API call in a React application
+                const response = await fetch('https://your-backend.onrender.com/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        product_name: productName,
+                        sources: ['amazon', 'flipkart'],
+                        max_reviews: 100
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+                
+                const data = await response.json();
+                
+                // Update UI with real data
+                document.getElementById('productTitle').textContent = data.product_name;
+                document.getElementById('reviewCount').textContent = data.total_reviews;
+                
+                // Update charts with real data
+                const sentimentData = data.sentiment_distribution;
+                pieChart.data.datasets[0].data = [
+                    sentimentData.positive,
+                    sentimentData.neutral,
+                    sentimentData.negative
+                ];
+                pieChart.update();
+                
+                // Process and display reviews
+                displayReviews(data.reviews);
+                
+            } catch (error) {
+                console.error('API Error:', error);
+                alert('Failed to analyze product. Please try again.');
+            }
+        }
+        
+        function displayReviews(reviews) {
+            // This function would dynamically create review cards from API data
+            // For demo purposes, we're using static content
+        }
+    </script>
+</body>
+</html>
